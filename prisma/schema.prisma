@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+// Задача генерации видео на сайте sora-2.5.com
+model Job {
+  id        String   @id @default(cuid())
+  prompt    String
+  modelId   String // "sora-2.5-2.6.0" | "sora-2.5-demo-2.5.0"
+  hasImage  Boolean  @default(false)
+  imagePath String? // URL фото в Vercel Blob (для Image-To-Video)
+  status    String   @default("queued") // queued | rendering | succeeded | failed
+  progress  Int      @default(0) // 0..100
+  phase     String   @default("В очереди")
+  error     String?
+  videoPath String? // URL готового mp4 в Vercel Blob
+  style     String?
+  seed      Int
+  durationS Int
+  width     Int
+  height    Int
+  fps       Int
+  quotaCost Int
+  renderMs  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// Единственная строка (id = 1): глобальный счётчик квот сайта.
+// Каждый день в 00:00 (Europe/Moscow) счётчик пополняется до DAILY_QUOTA.
+model QuotaState {
+  id        Int      @id @default(1)
+  remaining Int      @default(40)
+  dayKey    String // "2026-11-29" в тайзоне Europe/Moscow
+  updatedAt DateTime @updatedAt
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "prisma db push --accept-data-loss && prisma generate && next build",
+  "functions": {
+    "api/render.py": {
+      "maxDuration": 300
+    }
+  }
+}
